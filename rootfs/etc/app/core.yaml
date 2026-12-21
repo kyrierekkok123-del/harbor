@@ -47,7 +47,7 @@ proxy-providers:
       enable: true
       url: http://www.gstatic.com/generate_204
       interval: 10
-      timeout: 8000
+      timeout: 15000
       lazy: false
   kr:
     type: file
@@ -56,7 +56,7 @@ proxy-providers:
       enable: true
       url: http://www.gstatic.com/generate_204
       interval: 10
-      timeout: 8000
+      timeout: 15000
       lazy: false
   us:
     type: file
@@ -65,7 +65,7 @@ proxy-providers:
       enable: true
       url: http://www.gstatic.com/generate_204
       interval: 10
-      timeout: 8000
+      timeout: 15000
       lazy: false
 proxy-groups:
   - name: HOME-JP
