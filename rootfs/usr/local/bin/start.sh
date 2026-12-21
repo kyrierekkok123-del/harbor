@@ -45,9 +45,12 @@ else
 fi
 
 GOMEMLIMIT=280MiB /usr/local/bin/core -d /tmp -f /tmp/core.yaml &
+CORE_PID=$!
 GOMEMLIMIT=48MiB /usr/local/bin/refresh &
+REFRESH_PID=$!
 
 # Render free web services sleep after 15 min without inbound traffic; keep alive.
+KEEP_PID=""
 if [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
   (
     sleep 30
@@ -56,6 +59,22 @@ if [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
       sleep 480
     done
   ) &
+  KEEP_PID=$!
 fi
 
-exec env GOMEMLIMIT=64MiB /usr/local/bin/edge run --config /tmp/edge.conf --adapter caddyfile
+GOMEMLIMIT=64MiB /usr/local/bin/edge run --config /tmp/edge.conf --adapter caddyfile &
+EDGE_PID=$!
+
+cleanup() {
+  trap - TERM INT
+  [ -n "$EDGE_PID" ] && kill "$EDGE_PID" 2>/dev/null || true
+  [ -n "$KEEP_PID" ] && kill "$KEEP_PID" 2>/dev/null || true
+  [ -n "$REFRESH_PID" ] && kill "$REFRESH_PID" 2>/dev/null || true
+  [ -n "$CORE_PID" ] && kill "$CORE_PID" 2>/dev/null || true
+  wait 2>/dev/null || true
+  exit 0
+}
+trap cleanup TERM INT
+
+wait "$EDGE_PID"
+cleanup
